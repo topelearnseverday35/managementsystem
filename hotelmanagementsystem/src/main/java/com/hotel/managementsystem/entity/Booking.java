@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 @Entity
@@ -38,5 +37,11 @@ public class Booking {
     @Enumerated(EnumType.STRING)
     private bookingStatus bookingStatus;
 
+   private int guestCount;
 
+   private String cancel_reason;
+
+   private int unitPrice;
+
+   private int unitTotal;
 }
