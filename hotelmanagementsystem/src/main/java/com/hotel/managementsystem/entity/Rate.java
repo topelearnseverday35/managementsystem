@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Date;
 import java.util.UUID;
 
 @Entity
@@ -24,5 +25,11 @@ public class Rate {
 
     private RoomType roomTypeId;
 
+    private Date validFrom;
+
+    private Date validTo;
+
+    @Enumerated(EnumType.STRING)
+    private isActive isActive;
 }
 
