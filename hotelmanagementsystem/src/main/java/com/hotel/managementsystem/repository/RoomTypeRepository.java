@@ -14,6 +14,8 @@ import java.util.UUID;
 @Repository
 public interface RoomTypeRepository extends JpaRepository<RoomType, UUID> {
 
+    boolean existsByIdAndCompanyId_Id(UUID id, UUID companyId);
+
     @Cacheable(cacheNames = "roomTypes", key = "#companyId")
     List<RoomType> findByCompanyId_IdOrderByName(UUID companyId);
 

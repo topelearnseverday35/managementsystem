@@ -18,21 +18,30 @@ import java.util.UUID;
 @Repository
 public interface RateRepository extends JpaRepository<Rate, UUID> {
 
-    Rate findByRateId(long rateId);
-
-
-    //Cache application
-    @Cacheable(cacheNames = "rates", key = "#roomTypeId + ':' + #type + ':' + #day.time")
-    @Query("""
+    String ACTIVE_RATES = """
             select r from Rate r
             where r.roomTypeId.id = :roomTypeId and r.rateType = :type
               and r.isActive = com.hotel.managementsystem.entity.isActive.YES
               and (r.validFrom is null or r.validFrom <= :day)
               and (r.validTo is null or r.validTo >= :day)
             order by r.blockHours
-            """)
+            """;
+
+    List<Rate> findByRoomTypeId_IdOrderByRateTypeAscBlockHoursAscValidFromAsc(UUID roomTypeId);
+
+    Rate findByRateId(long rateId);
+
+
+    //Cache application
+    @Cacheable(cacheNames = "rates", key = "#roomTypeId + ':' + #type + ':' + #day.time")
+    @Query(ACTIVE_RATES)
     List<Rate> findActive(@Param("roomTypeId") UUID roomTypeId, @Param("type") rateType type,
                           @Param("day") Date day);
+
+    /** Straight from the database, for charging money: the cache can briefly hold an old price. */
+    @Query(ACTIVE_RATES)
+    List<Rate> findActiveForPricing(@Param("roomTypeId") UUID roomTypeId, @Param("type") rateType type,
+                                    @Param("day") Date day);
 
     @Override
     @CacheEvict(cacheNames = "rates", allEntries = true)

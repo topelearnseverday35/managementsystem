@@ -26,7 +26,7 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
     @EntityGraph(attributePaths = "roomTypeId")
     List<Room> findByHotelCompanyId_IdOrderByRoomNo(UUID companyId);
 
-    // Uses idx_room_company_status. */
+    // Uses idx_Room_company_status. */
     @EntityGraph(attributePaths = "roomTypeId")
     List<Room> findByHotelCompanyId_IdAndRoomStatusOrderByRoomNo(UUID companyId, roomStatus roomStatus);
 

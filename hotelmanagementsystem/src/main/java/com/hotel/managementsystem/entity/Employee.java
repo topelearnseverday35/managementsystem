@@ -3,26 +3,29 @@ package com.hotel.managementsystem.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Generated;
 
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 
 @Entity
-@Table(name = "person")
+@Table(name = "employee")
 @Getter
 @Setter
 public class Employee {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "employee_id", unique = true)
+    @Generated
+    @Column(name = "employee_id", unique = true, nullable = false, insertable = false, updatable = false)
     private long employeeId;
 
-    @Column(name = "person_id")
-   private Person personid;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "person_id", nullable = false)
+    private Person personid;
 
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -46,9 +49,13 @@ public class Employee {
    @Column( nullable = false)
    private status status;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
+
    @Column( nullable = false,name = "staff_number")
    private String staffNo;
-    protected Employee() {
+    public Employee() {
         // for JPA
     }
 }
