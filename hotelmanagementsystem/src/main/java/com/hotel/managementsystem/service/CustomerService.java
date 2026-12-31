@@ -7,6 +7,7 @@ import com.hotel.managementsystem.entity.Person;
 import com.hotel.managementsystem.entity.flagged;
 import com.hotel.managementsystem.repository.CustomerRepository;
 import com.hotel.managementsystem.repository.PersonRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,15 +20,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final PersonRepository personRepository;
 
-    public CustomerService(CustomerRepository customerRepository, PersonRepository personRepository) {
-        this.customerRepository = customerRepository;
-        this.personRepository = personRepository;
-    }
+
 
     @PreAuthorize("hasRole('receptionist')")
     @Transactional
@@ -51,7 +50,6 @@ public class CustomerService {
         customer.setNationality(request.nationality());
         customer.setFlagged(flagged.no);
         try {
-            // Customers aren't tied to a hotel, so there is no row to lock: the unique index decides.
             return CustomerResponse.from(customerRepository.saveAndFlush(customer));
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A customer with this ID card already exists", e);
@@ -62,7 +60,7 @@ public class CustomerService {
     @PreAuthorize("hasAnyRole('receptionist', 'manager', 'owner')")
     @Transactional(readOnly = true)
     public List<CustomerResponse> search(String q) {
-        String text = q.replaceAll("[%_]", "").trim();   // LIKE wildcards would match everyone
+        String text = q.replaceAll("[%_]", "").trim();
         if (text.length() < 2) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type at least 2 characters");
         }

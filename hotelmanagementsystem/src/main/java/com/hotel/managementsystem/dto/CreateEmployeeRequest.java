@@ -16,8 +16,8 @@ public record CreateEmployeeRequest(
         @NotBlank String staffNo,
         @NotNull role role) {
 
-    /** Records print every field, so hide the password in case this ever reaches a log. */
-    @Override
+//I DID THIS TO HIDE THE PASSWORD FROM BEING RETURNED
+@Override
     public String toString() {
         return "CreateEmployeeRequest[username=" + username + ", role=" + role + "]";
     }

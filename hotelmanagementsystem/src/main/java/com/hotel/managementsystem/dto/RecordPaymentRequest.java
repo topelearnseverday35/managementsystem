@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 
 import java.util.UUID;
 
-/** amount is in kobo and always positive; kind says whether it came in or went out. */
 public record RecordPaymentRequest(
         @NotNull UUID bookingId,
         @NotNull UUID shiftId,

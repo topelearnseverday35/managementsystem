@@ -9,6 +9,7 @@ import com.hotel.managementsystem.security.StaffUser;
 import com.hotel.managementsystem.service.PaymentService;
 import com.hotel.managementsystem.service.ShiftService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -17,18 +18,17 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/shifts")
+@RequestMapping("/api/v1/shifts")
+@RequiredArgsConstructor
+
 public class ShiftController {
 
     private final ShiftService shiftService;
     private final PaymentService paymentService;
 
-    public ShiftController(ShiftService shiftService, PaymentService paymentService) {
-        this.shiftService = shiftService;
-        this.paymentService = paymentService;
-    }
 
-    @PostMapping
+
+    @PostMapping("/open")
     @ResponseStatus(HttpStatus.CREATED)
     public ShiftResponse open(@Valid @RequestBody OpenShiftRequest request, @AuthenticationPrincipal StaffUser user) {
         return shiftService.open(request, user.getEmployeeId(), user.getCompanyId());

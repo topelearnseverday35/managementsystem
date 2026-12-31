@@ -7,6 +7,7 @@ import com.hotel.managementsystem.entity.isActive;
 import com.hotel.managementsystem.entity.rateType;
 import com.hotel.managementsystem.repository.RateRepository;
 import com.hotel.managementsystem.repository.RoomTypeRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -19,15 +20,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class RateService {
 
     private final RateRepository rateRepository;
     private final RoomTypeRepository roomTypeRepository;
 
-    public RateService(RateRepository rateRepository, RoomTypeRepository roomTypeRepository) {
-        this.rateRepository = rateRepository;
-        this.roomTypeRepository = roomTypeRepository;
-    }
+
 
     @PreAuthorize("hasRole('owner')")
     @Transactional

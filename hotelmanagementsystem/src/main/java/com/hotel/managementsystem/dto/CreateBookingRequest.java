@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Has no price, hotel, room type or status: the server works those out itself. */
 public record CreateBookingRequest(
         @NotNull UUID roomId,
         UUID customerId,

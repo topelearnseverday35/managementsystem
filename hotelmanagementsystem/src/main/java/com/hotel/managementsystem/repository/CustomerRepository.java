@@ -26,8 +26,7 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
     Optional<Customer> findByIdTypeAndIdNumber(String idType, String idNumber);
 
     List<Customer> findByFlagged(flagged flagged);
-
-    /** Front-desk search box: first name, last name or phone. */
+    // Front-desk search box: first name, last name or phone. //
     @Query("""
             select c from Customer c join fetch c.personId p
             where lower(p.firstName) like lower(concat(:q, '%'))

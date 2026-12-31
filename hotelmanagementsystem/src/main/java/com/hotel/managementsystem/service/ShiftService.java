@@ -11,6 +11,9 @@ import com.hotel.managementsystem.repository.CompanyRepository;
 import com.hotel.managementsystem.repository.EmployeeRepository;
 import com.hotel.managementsystem.repository.PaymentRepository;
 import com.hotel.managementsystem.repository.ShiftRepository;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class ShiftService {
 
     private final ShiftRepository shiftRepository;
@@ -28,15 +32,9 @@ public class ShiftService {
     private final CompanyRepository companyRepository;
     private final EmployeeRepository employeeRepository;
 
-    public ShiftService(ShiftRepository shiftRepository, PaymentRepository paymentRepository,
-                        CompanyRepository companyRepository, EmployeeRepository employeeRepository) {
-        this.shiftRepository = shiftRepository;
-        this.paymentRepository = paymentRepository;
-        this.companyRepository = companyRepository;
-        this.employeeRepository = employeeRepository;
-    }
 
-    /** Opens a shift for the logged-in receptionist. Locks the hotel, so it can only have one open shift. */
+
+    // Opens a shift for the logged-in receptionist. Locks the hotel, so it can only have one open shift. //
     @PreAuthorize("hasRole('receptionist')")
     @Transactional
     public ShiftResponse open(OpenShiftRequest request, UUID employeeId, UUID companyId) {
@@ -54,11 +52,11 @@ public class ShiftService {
         return ShiftResponse.from(shiftRepository.save(shift));
     }
 
-    /**
-     * 1. Lock the shift row. PaymentService.record locks the same row, so a payment being saved
-     *    finishes first and is counted; one that arrives later waits, then finds the shift closed.
-     * 2. Check it is still open, and add up the cash.
-     * 3. Save. The lock is released on commit.
+    /*
+      1. Lock the shift row. PaymentService.record locks the same row, so a payment being saved
+         finishes first and is counted; one that arrives later waits, then finds the shift closed.
+      2. Check it is still open, and add up the cash.
+      3. Save. The lock is released on commit.
      */
     @PreAuthorize("hasRole('receptionist')")
     @Transactional

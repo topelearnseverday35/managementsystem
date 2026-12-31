@@ -17,7 +17,6 @@ public record SetupRequest(
         @NotBlank @Size(min = 10, max = 72) String password,
         @NotBlank String staffNo) {
 
-    /** Hides the password in case this ever reaches a log. */
     @Override
     public String toString() {
         return "SetupRequest[companyName=" + companyName + ", username=" + username + "]";

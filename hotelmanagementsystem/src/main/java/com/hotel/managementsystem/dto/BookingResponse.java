@@ -8,7 +8,6 @@ import com.hotel.managementsystem.entity.rateType;
 import java.time.Instant;
 import java.util.UUID;
 
-/** unitPrice is per night or per hourly block; total is for the whole stay. Both are in kobo. */
 public record BookingResponse(UUID id, UUID roomId, Instant checkIn, Instant checkOut, bookingStatus status,
                               rateType rateType, long unitPrice, long total, String roomNo, UUID customerId,
                               String cancelReason) {

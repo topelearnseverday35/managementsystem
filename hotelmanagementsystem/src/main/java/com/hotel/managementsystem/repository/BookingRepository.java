@@ -20,7 +20,7 @@ import java.util.UUID;
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
-    /** Locks the booking until commit, so two refunds cannot both spend the same balance. */
+    // Locks the booking until commit, so two refunds cannot both spend the same balance. //
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
     @Query("select b from Booking b where b.id = :id")

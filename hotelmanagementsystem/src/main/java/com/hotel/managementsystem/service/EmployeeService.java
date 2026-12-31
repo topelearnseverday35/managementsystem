@@ -11,6 +11,7 @@ import com.hotel.managementsystem.entity.status;
 import com.hotel.managementsystem.repository.CompanyRepository;
 import com.hotel.managementsystem.repository.EmployeeRepository;
 import com.hotel.managementsystem.repository.PersonRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
@@ -30,17 +32,11 @@ public class EmployeeService {
     private final CompanyRepository companyRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public EmployeeService(EmployeeRepository employeeRepository, PersonRepository personRepository,
-                           CompanyRepository companyRepository, PasswordEncoder passwordEncoder) {
-        this.employeeRepository = employeeRepository;
-        this.personRepository = personRepository;
-        this.companyRepository = companyRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
-    /**
-     * Creates the first hotel and its owner. Needs no login, so it refuses as soon as any employee exists.
-     * The lock makes a second setup wait for the first to commit, and then see its owner.
+
+    /*
+      Creates the first hotel and its owner. Needs no login, so it refuses as soon as any employee exists.
+      The lock makes a second setup wait for the first to commit, and then see its owner.
      */
     @Transactional
     public EmployeeResponse setup(SetupRequest request) {
@@ -58,7 +54,7 @@ public class EmployeeService {
                 request.username(), request.password(), request.staffNo(), role.owner), company);
     }
 
-    /** companyId comes from the logged-in owner, never from the request, so staff land in the right hotel. */
+    // companyId comes from the logged-in owner, never from the request, so staff land in the right hotel. //
     @PreAuthorize("hasRole('owner')")
     @Transactional
     public EmployeeResponse create(CreateEmployeeRequest request, UUID companyId) {

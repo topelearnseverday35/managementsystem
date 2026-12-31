@@ -7,6 +7,7 @@ import com.hotel.managementsystem.entity.bookingStatus;
 import com.hotel.managementsystem.security.StaffUser;
 import com.hotel.managementsystem.service.BookingService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,23 +18,21 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/bookings")
+@RequestMapping("/api/v1/bookings")
+@RequiredArgsConstructor
 public class BookingController {
 
     private final BookingService bookingService;
 
-    public BookingController(BookingService bookingService) {
-        this.bookingService = bookingService;
-    }
 
-    @PostMapping
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public BookingResponse create(@Valid @RequestBody CreateBookingRequest request,
                                   @AuthenticationPrincipal StaffUser user) {
         return bookingService.createBooking(request, user.getCompanyId());
     }
 
-    @GetMapping
+    @GetMapping("/list")
     public List<BookingResponse> list(@RequestParam(defaultValue = "reserved") bookingStatus status,
                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,

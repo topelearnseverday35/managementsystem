@@ -6,6 +6,7 @@ import com.hotel.managementsystem.entity.roomStatus;
 import com.hotel.managementsystem.security.StaffUser;
 import com.hotel.managementsystem.service.RoomService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -15,22 +16,21 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/rooms")
+@RequestMapping("/api/v1/rooms")
+@RequiredArgsConstructor
+
 public class RoomController {
 
     private final RoomService roomService;
 
-    public RoomController(RoomService roomService) {
-        this.roomService = roomService;
-    }
 
-    @PostMapping
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public RoomResponse create(@Valid @RequestBody CreateRoomRequest request, @AuthenticationPrincipal StaffUser user) {
         return roomService.createRoom(request, user.getCompanyId());
     }
 
-    @GetMapping
+    @GetMapping("/list")
     public List<RoomResponse> list(@RequestParam(required = false) roomStatus status, @AuthenticationPrincipal StaffUser user) {
         return roomService.listRooms(status, user.getCompanyId());
     }

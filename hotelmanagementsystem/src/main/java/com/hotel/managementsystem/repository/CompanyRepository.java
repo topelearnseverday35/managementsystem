@@ -16,7 +16,7 @@ import java.util.UUID;
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, UUID> {
 
-    /** Locks the hotel until commit, for checks that cover all its rows (one open shift, unique room numbers). */
+    // Locks the hotel until commit, for checks that cover all its rows (one open shift, unique room numbers). //
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
     @Query("select c from Company c where c.id = :id")

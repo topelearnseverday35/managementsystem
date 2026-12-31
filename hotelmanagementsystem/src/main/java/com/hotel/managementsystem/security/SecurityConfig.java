@@ -29,9 +29,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Spring's internal error page.
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                // Creates the first owner, so nobody can be logged in yet. Refuses once an employee exists.
-                .requestMatchers(HttpMethod.POST, "/api/setup").permitAll()
-                // Closed by default: a new endpoint needs login even if you forget about security.
+                .requestMatchers(HttpMethod.POST, "/api/v1/setup/create").permitAll()
                 .anyRequest().authenticated())
             // POST /api/login with form fields username and password.
             .formLogin(form -> form

@@ -11,6 +11,7 @@ import com.hotel.managementsystem.entity.roomStatus;
 import com.hotel.managementsystem.repository.CompanyRepository;
 import com.hotel.managementsystem.repository.RoomRepository;
 import com.hotel.managementsystem.repository.RoomTypeRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -22,18 +23,14 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
+
 public class RoomService {
 
     private final RoomRepository roomRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final CompanyRepository companyRepository;
 
-    public RoomService(RoomRepository roomRepository, RoomTypeRepository roomTypeRepository,
-                       CompanyRepository companyRepository) {
-        this.roomRepository = roomRepository;
-        this.roomTypeRepository = roomTypeRepository;
-        this.companyRepository = companyRepository;
-    }
 
     @PreAuthorize("hasRole('owner')")
     @Transactional
@@ -46,7 +43,7 @@ public class RoomService {
         return RoomTypeResponse.from(roomTypeRepository.save(roomType));
     }
 
-    /** Locks the hotel, so two requests can't both add the same room number. */
+    // Locks the hotel, so two requests can't both add the same room number. //
     @PreAuthorize("hasRole('owner')")
     @Transactional
     public RoomResponse createRoom(CreateRoomRequest request, UUID companyId) {
@@ -98,7 +95,7 @@ public class RoomService {
                 .map(RoomResponse::from).toList();
     }
 
-    /** Check-out leaves a room Dirty, and check-in refuses it until this is called. */
+    // Check-out leaves a room Dirty, and check-in refuses it until this is called. //
     @PreAuthorize("hasAnyRole('housekeeping', 'receptionist')")
     @Transactional
     public RoomResponse markClean(UUID roomId, UUID companyId) {

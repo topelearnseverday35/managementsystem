@@ -12,6 +12,7 @@ import com.hotel.managementsystem.entity.shiftStatus;
 import com.hotel.managementsystem.repository.BookingRepository;
 import com.hotel.managementsystem.repository.PaymentRepository;
 import com.hotel.managementsystem.repository.ShiftRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -22,18 +23,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
     private final ShiftRepository shiftRepository;
 
-    public PaymentService(PaymentRepository paymentRepository, BookingRepository bookingRepository,
-                          ShiftRepository shiftRepository) {
-        this.paymentRepository = paymentRepository;
-        this.bookingRepository = bookingRepository;
-        this.shiftRepository = shiftRepository;
-    }
 
     /**
      * 1. Lock the booking, then the shift. Always in that order, so two requests can't deadlock.
@@ -96,7 +92,7 @@ public class PaymentService {
         return paymentRepository.findByBookingId_Id(bookingId).stream().map(PaymentResponse::from).toList();
     }
 
-    /** For example the Pending transfers a receptionist still has to confirm. */
+    // Example -  the Pending transfers a receptionist still has to confirm. */
     @PreAuthorize("hasAnyRole('receptionist', 'manager', 'owner')")
     @Transactional(readOnly = true)
     public List<PaymentResponse> listForShift(UUID shiftId, paymentStatus status, UUID companyId) {

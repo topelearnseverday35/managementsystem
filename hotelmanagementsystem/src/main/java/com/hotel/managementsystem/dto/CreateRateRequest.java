@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** price is in kobo. blockHours is for hourly rates only. The dates are inclusive; leave them out for no limit. */
 public record CreateRateRequest(
         @NotNull UUID roomTypeId,
         @NotNull rateType type,

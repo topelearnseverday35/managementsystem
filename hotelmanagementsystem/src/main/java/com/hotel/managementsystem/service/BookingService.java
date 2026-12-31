@@ -9,6 +9,7 @@ import com.hotel.managementsystem.repository.CustomerRepository;
 import com.hotel.managementsystem.repository.RateRepository;
 import com.hotel.managementsystem.repository.RoomRepository;
 import com.hotel.managementsystem.repository.ShiftRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ import java.util.UUID;
 
 /** Shows how the repositories are used together to stop double booking. */
 @Service
+@RequiredArgsConstructor
 public class BookingService {
 
     /** Decides which calendar day a check-in falls on, and so how many nights a stay is. */
@@ -38,24 +40,8 @@ public class BookingService {
     private final ShiftRepository shiftRepository;
     private final RateRepository rateRepository;
 
-    public BookingService(RoomRepository roomRepository, BookingRepository bookingRepository,
-                          CustomerRepository customerRepository, ShiftRepository shiftRepository,
-                          RateRepository rateRepository) {
-        this.roomRepository = roomRepository;
-        this.bookingRepository = bookingRepository;
-        this.customerRepository = customerRepository;
-        this.shiftRepository = shiftRepository;
-        this.rateRepository = rateRepository;
-    }
 
-    /**
-     * 1. Lock the room row (SELECT ... FOR UPDATE). A second booking for the same room waits here.
-     * 2. Check for an overlapping booking (fast, thanks to idx_Booking_room_dates).
-     * 3. Price the stay and save. The lock is released on commit, and the waiting request then sees this booking.
-     *
-     * companyId comes from the logged-in receptionist, never from the request. Another hotel's room
-     * or shift gets the same 404 as one that doesn't exist.
-     */
+
     @PreAuthorize("hasRole('receptionist')")
     @Transactional
     public BookingResponse createBooking(CreateBookingRequest request, UUID companyId) {
@@ -65,7 +51,7 @@ public class BookingService {
         Room room = roomRepository.findByIdForUpdate(request.roomId())
                 .filter(r -> r.getHotelCompanyId().getId().equals(companyId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found"));
-        String maxGuests = room.getRoomTypeId().getMaxguests();   // text column, null means no limit was set
+        String maxGuests = room.getRoomTypeId().getMaxguests();
         if (maxGuests != null && request.guestCount() > Integer.parseInt(maxGuests)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Room " + room.getRoomNo() + " takes at most " + maxGuests + " guests");
@@ -194,11 +180,7 @@ public class BookingService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found"));
     }
 
-    /**
-     * Nightly: the rate valid on the check-in day, times the number of nights.
-     * Hourly: the price of the shortest block that covers the whole stay.
-     * If several rates fit, the one that started most recently wins, so a seasonal rate beats an open-ended one.
-     */
+
     private void setPrice(Booking booking) {
         LocalDate firstDay = LocalDate.ofInstant(booking.getCheckIn(), HOTEL_ZONE);
         LocalDate lastDay = LocalDate.ofInstant(booking.getCheckOut(), HOTEL_ZONE);
