@@ -14,9 +14,10 @@ import java.util.UUID;
 public class RoomType {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
         private UUID id;
-        @Column(name = "company_id")
+        @ManyToOne(fetch = FetchType.LAZY, optional = false)
+        @JoinColumn(name = "company_id", nullable = false)
         private Company companyId;
 
         private String description;

@@ -3,6 +3,7 @@ package com.hotel.managementsystem.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Generated;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,13 +17,15 @@ public class Customer {
 
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "customer_id", unique = true)
+    @Generated
+    @Column(name = "customer_id", unique = true, nullable = false, insertable = false, updatable = false)
     private long customerId;
 
-    @Column(name = "personId", nullable = false, length = 100)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "person_id", nullable = false)
     private Person personId;
 
     @Column(name = "nationality", length = 100)
@@ -46,6 +49,6 @@ public class Customer {
 
     private String flagNote;
 
-    protected  Customer() {
+    public Customer() {
     }
 }

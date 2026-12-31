@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Generated;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -15,9 +16,10 @@ import java.util.UUID;
 public class Company {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @Column(name = "company_id")
+    @Generated
+    @Column(name = "company_id", unique = true, nullable = false, insertable = false, updatable = false)
     private long companyId;
 
     @Column(name = "company_name")

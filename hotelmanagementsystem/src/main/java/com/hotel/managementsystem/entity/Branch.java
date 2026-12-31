@@ -7,20 +7,21 @@ import lombok.Setter;
 
 import java.util.UUID;
 
-@Entity
-@Table(name = "Hotel_Branch")
-@Getter
-@Setter
+        @Entity
+        @Table(name = "Hotel_Branch")
+        @Getter
+        @Setter
 public class Branch {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     private String branchName;
 
     @Column(name = "branch_id")
     private String branchId;
-    @Column(name = "company_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "company_id", nullable = false)
     private Company company;
     @Column(name = "branch_address")
     private String address;
